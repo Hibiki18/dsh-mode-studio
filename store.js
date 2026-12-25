@@ -3,7 +3,10 @@ import { check, normalize, ModeError } from './model.js'
 
 const historyLimit = 15
 const sizeLimit = 6 * 1024 * 1024
-export const emptyState = () => ({ version: 1, revision: 0, records: [] })
+export const emptyState = () => ({ version: 1, revision: 0, records: [], workspaceDefaults: [] })
+function checkRevision(state, revision) {
+  check(state.revision === revision, '配置已在别处修改。请先导出草稿，再刷新 / Stale revision. Export the draft before refreshing.')
+}
 export function encode(state) {
   const raw = JSON.stringify(state)
   check(Buffer.byteLength(raw) <= sizeLimit, '配置超过 6 MiB，请减少提示词长度或导出后清理旧模式 / Configuration exceeds 6 MiB')
@@ -24,12 +27,22 @@ export function decode(raw) {
     ids.add(r.id)
     return { id: r.id, ...version(r), history: r.history.slice(0, historyLimit).map(version) }
   })
-  return { version: 1, revision: state.revision, records }
+  const defaults = state.workspaceDefaults ?? []
+  check(Array.isArray(defaults), '工作区默认模式格式无效 / Invalid workspace defaults')
+  const workspaceIds = new Set()
+  const workspaceDefaults = defaults.map(entry => {
+    const { workspaceId, presetId } = entry ?? {}
+    check(typeof workspaceId === 'string' && workspaceId && !workspaceIds.has(workspaceId) &&
+      typeof presetId === 'string' && presetId, '工作区默认模式格式无效 / Invalid workspace default')
+    workspaceIds.add(workspaceId)
+    return { workspaceId, presetId }
+  })
+  return { version: 1, revision: state.revision, records, workspaceDefaults }
 }
 
 // Stable IDs and monotone revisions: a rollback is itself a new, reversible version.
-export function change(state, action, body, defaultId, now = Date.now()) {
-  check(state.revision === body.revision, '配置已在别处修改。请先导出草稿，再刷新 / Stale revision. Export the draft before refreshing.')
+export function change(state, action, body, defaultIds, now = Date.now()) {
+  checkRevision(state, body.revision)
   const before = state.records.find(r => r.id === body.id)
   const revision = state.revision + 1
   const id = body.id ?? `studio-${randomUUID().replaceAll('-', '').slice(0,24)}`
@@ -46,9 +59,10 @@ export function change(state, action, body, defaultId, now = Date.now()) {
     const history = before ? [{ at: before.at, rev: before.rev, mode: before.mode }, ...before.history].slice(0,historyLimit) : []
     record = { id, rev: revision, at: now, mode, history }
   }
-  check(id !== defaultId || record?.mode.enabled, '请先到「Agent 模式」更换默认模式 / Choose another default mode first')
+  check(!defaultIds?.has(id) || record?.mode.enabled, '请先更换全局或工作区默认模式 / Change the global or workspace default first')
   const records = before ? state.records.flatMap(r => r.id !== id ? [r] : record ? [record] : []) : [...state.records, record]
-  const next = { ...state, revision, records }
+  const workspaceDefaults = action === 'delete' ? state.workspaceDefaults.filter(entry => entry.presetId !== id) : state.workspaceDefaults
+  const next = { ...state, revision, records, workspaceDefaults }
   return { next, record, before, id, raw: encode(next) }
 }
 
@@ -88,15 +102,30 @@ export class Library {
     this.tail = result.catch(() => {})
     return result
   }
-  async commit(action, body, defaultId) {
-    const { next, record, before, id, raw } = change(this.state, action, body, defaultId)
+  async saveWorkspaceDefault({ workspaceId, presetId, revision }, workspaces) {
+    checkRevision(this.state, revision)
+    // 用宿主 ID 绑定，工作区改名后仍有同一默认项。保存时清理已删除的工作区。
+    const workspaceDefaults = this.state.workspaceDefaults.filter(entry =>
+      entry.workspaceId !== workspaceId && workspaces.has(entry.workspaceId))
+    if (presetId !== null) workspaceDefaults.push({ workspaceId, presetId })
+    const next = { ...this.state, revision: revision + 1, workspaceDefaults }
+    await this.persist(next, encode(next))
+    return { revision: next.revision }
+  }
+  async persist(next, raw) {
+    check(!this.closed, '插件已卸载 / Unloaded')
+    await this.adapter.persist(this.raw, raw)
+    this.state = next
+    this.raw = raw
+  }
+  async commit(action, body, defaultIds) {
+    const { next, record, before, id, raw } = change(this.state, action, body, defaultIds)
     const previousFailure = this.failures.get(id)
     await this.remove(id)
     try {
       await this.install(record)
       if (record?.mode.enabled) await this.adapter.verify(record)
-      check(!this.closed, '插件已卸载 / Unloaded')
-      await this.adapter.persist(this.raw, raw)
+      await this.persist(next, raw)
     } catch (error) {
       await this.remove(id)
       if (!this.closed) {
@@ -105,8 +134,6 @@ export class Library {
       }
       throw error
     }
-    this.state = next
-    this.raw = raw
     return { id, revision: next.revision }
   }
   async close() {

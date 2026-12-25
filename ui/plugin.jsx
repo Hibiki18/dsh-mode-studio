@@ -2,14 +2,18 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { UI, Button, Mark, Notes, Summary, TextBlock, api, saveFile, useUI } from './shared.jsx'
 import { Templates } from './templates.jsx'
 import { Editor, RealPreview } from './editor.jsx'
+import { NewSessionDefaults } from './defaults.jsx'
 import { makeMode, warnings } from '../model.js'
 import css from './studio.css'
 
 function Card({ row, open, show, mutate }) {
   const { t, action, request } = useUI()
   const [choice, setChoice] = useState(null)
-  const { mode, id, broken, isDefault } = row
-  const status = broken ? t('加载失败','Error') : !mode.enabled ? t('已停用','Disabled') : isDefault ? t('默认','Default') : t('已启用','Enabled')
+  const { mode, id, broken, isDefault, isWorkspaceDefault } = row
+  const usedAsDefault = isDefault || isWorkspaceDefault
+  const defaultLabel = isDefault && isWorkspaceDefault ? t('全局及工作区默认','Global and workspace default') :
+    isDefault ? t('全局默认','Global default') : t('工作区默认','Workspace default')
+  const status = broken ? t('加载失败','Error') : !mode.enabled ? t('已停用','Disabled') : usedAsDefault ? defaultLabel : t('已启用','Enabled')
   const enter = type => action(async () => show({ type, row, value: await request(type,{id,rev:row.rev}) }))
   return <article className="ms-card">
     <div className="ms-row"><h3>{mode.name}</h3><span className={'ms-status '+(broken?'bad':mode.enabled?'good':'')}>{status}</span></div>
@@ -27,14 +31,15 @@ function Card({ row, open, show, mutate }) {
     {choice==='more' && <div className="ms-actions">
       <Button onClick={()=>enter('config')}>{t('查看配置','Configuration')}</Button>
       <Button onClick={()=>action(async()=>saveFile(mode.name,await request('export',{id})))}>{t('导出 JSON','Export JSON')}</Button>
-      <Button disabled={isDefault} onClick={()=>setChoice('toggle')}>{mode.enabled?t('停用','Disable'):t('启用','Enable')}</Button>
-      <Button disabled={isDefault} kind="danger" onClick={()=>setChoice('delete')}>{t('删除','Delete')}</Button>
-      {isDefault && <small>{t('停用或删除前，请先在 Agent 模式中更换默认项。','Choose another default in Agent modes first.')}</small>}
+      <Button disabled={usedAsDefault && mode.enabled} onClick={()=>setChoice('toggle')}>{mode.enabled?t('停用','Disable'):t('启用','Enable')}</Button>
+      <Button disabled={usedAsDefault} kind="danger" onClick={()=>setChoice('delete')}>{t('删除','Delete')}</Button>
+      {usedAsDefault && <small>{t('停用或删除前，请先更换对应的默认模式。','Change the assigned default before disabling or deleting this mode.')}</small>}
     </div>}
     {(choice==='delete'||choice==='toggle') && <div className="ms-confirm">
       {choice==='delete'||mode.enabled ? <Notes warn messages={[choice==='delete' ? t('永久删除模式及所有版本，无法撤销。','Permanently delete this mode and every version.') : t('停用后不再注册此模式。','This mode will be unregistered.'),t('历史会话可能无法恢复。建议先导出备份，导入副本不会复用原 ID。','Past sessions may not resume. Export a backup first. Imported copies use a different ID.')]}/> : <><strong>{t('启用此模式和以下能力？','Enable this mode with these capabilities?')}</strong><TextBlock text={JSON.stringify({ tools:mode.tools, skills:mode.skills, context:mode.context },null,2)}/></>}
       {choice==='toggle' && !mode.enabled && <Notes warn messages={row.warnings}/>}
-      <div className="ms-actions"><Button kind={choice==='delete'?'danger':'primary'} onClick={()=>mutate(choice,{ id,enabled:!mode.enabled })}>{choice==='delete'?t('确认删除','Delete permanently'):t('确认切换','Confirm change')}</Button>
+      <div className="ms-actions"><Button kind={choice==='delete'?'danger':'primary'} disabled={usedAsDefault && (choice==='delete' || mode.enabled)}
+        onClick={()=>mutate(choice,{ id,enabled:!mode.enabled })}>{choice==='delete'?t('确认删除','Delete permanently'):t('确认切换','Confirm change')}</Button>
         <Button onClick={()=>setChoice(null)}>{t('取消','Cancel')}</Button></div>
     </div>}
     <small className="ms-id">{id} · v{row.rev}</small>
@@ -94,6 +99,12 @@ function Studio({ ctx, memory }) {
       (result.notified?'':t(' 若列表未更新，请刷新页面。',' Refresh the page if the list did not update.')))
     setData(await request('snapshot'))
   })
+  const saveDefault=(scope,presetId,workspaceId)=>action(async()=>{
+    const revision = scope === 'global' ? data.newSessionDefaults.global.revision : data.revision
+    await request('setDefault',{scope,presetId,workspaceId,revision})
+    setNotice(t('默认模式已保存。下次新建会话时生效。','Default saved. It applies when you create a new session.'))
+    setData(await request('snapshot'))
+  })
   const importFile=e=>{
     const selected=e.target.files?.[0];e.target.value=''
     if(selected) action(async()=>{
@@ -119,7 +130,7 @@ function Studio({ ctx, memory }) {
           {draft ? <fieldset disabled={discard} className="ms-body"><Editor draft={draft} setDraft={setDraft} cancel={cancel} submit={()=>mutate('save',{id:draft.id,mode:draft.mode})}/></fieldset> :
           page?.type==='templates' ? <><div><Button kind="link" onClick={back}>{t('← 我的模式','← My modes')}</Button></div><Templates open={open}/></> :
           page ? <Detail page={page} back={back} open={open} mutate={mutate}/> : <>
-            <p>{t('为不同任务配置提示词和可用工具。在原生「Agent 模式」中选择默认项。','Set prompts and tools for different tasks. Select a default in Agent modes.')}</p>
+            <NewSessionDefaults save={saveDefault}/>
             <div className="ms-actions"><Button kind="primary" onClick={()=>open(makeMode())}>{t('＋ 新建模式','+ New mode')}</Button>
               <Button onClick={()=>setPage({type:'templates'})}>{t('模板库','Templates')}</Button>
               <Button onClick={()=>file.current?.click()}>{t('导入 JSON','Import JSON')}</Button>

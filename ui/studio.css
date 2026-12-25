@@ -18,7 +18,7 @@
 .dsh-ms .ms-card,.dsh-ms .ms-confirm{gap:10px}
 .dsh-ms .ms-empty{text-align:center;display:grid;gap:10px;justify-items:center;padding:36px 14px;border-style:dashed}
 .dsh-ms .ms-grid,.dsh-ms .ms-choices{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.dsh-ms :where(button,input,textarea){font:inherit;color:inherit;accent-color:var(--accent)}
+.dsh-ms :where(button,input,select,textarea){font:inherit;color:inherit;accent-color:var(--accent)}
 .dsh-ms :where(button,summary,.ms-choice,.ms-radio){cursor:pointer}
 .dsh-ms .ms-template{text-align:start;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
 .dsh-ms .ms-template span{font-size:13px;margin-top:auto;padding-top:5px;color:var(--accent)}
@@ -29,7 +29,7 @@
 .dsh-ms .ms-button.link{background:transparent;border-color:transparent;color:var(--accent);padding-inline:4px}
 .dsh-ms .ms-button.danger,.dsh-ms .bad,.dsh-ms .ms-error{color:var(--error)}
 .dsh-ms .good,.dsh-ms .ms-success{color:var(--ok)}
-.dsh-ms :is(button,input,textarea):disabled{opacity:.52;cursor:default}
+.dsh-ms :is(button,input,select,textarea):disabled{opacity:.52;cursor:default}
 .dsh-ms :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dsh-ms .ms-switch{border:0;width:34px;min-width:34px;height:20px;border-radius:15px;background:var(--dsw-alias-state-idle-primary);padding:3px}
 .dsh-ms .ms-switch[aria-checked=true]{background:var(--accent)}
@@ -39,7 +39,7 @@
 .dsh-ms .ms-setting+.ms-setting{border-top:1px solid var(--line)}
 .dsh-ms .ms-setting:first-child{padding-top:0}.dsh-ms .ms-setting:last-child{padding-bottom:0}
 .dsh-ms .ms-field{display:grid;gap:6px;font-size:13px;font-weight:550}
-.dsh-ms :is(input:not([type]),input[type=search],textarea){padding:9px 11px;background:var(--dsw-alias-bg-base);color:var(--ink);border:1px solid var(--line2);border-radius:9px;width:100%;font-size:14px;font-weight:400}
+.dsh-ms :is(input:not([type]),input[type=search],select.ms-select,textarea){padding:9px 11px;background:var(--dsw-alias-bg-base);color:var(--ink);border:1px solid var(--line2);border-radius:9px;width:100%;font-size:14px;font-weight:400}
 .dsh-ms input.ms-find[type=search]{max-width:48%;padding:5px 10px}
 .dsh-ms textarea{resize:vertical;line-height:1.65}
 .dsh-ms .ms-choice{display:flex;align-items:start;gap:8px;padding:9px 6px;border-radius:8px}

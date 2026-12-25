@@ -15,6 +15,9 @@ export async function apply(ctx, config) {
     child.effect(() => child.settings.configure({ auto: false }, ctx.fiber))
   })
   await service.start()
+  ctx.inject(['sessionController', 'workspaceRegistry'], child => {
+    child.effect(() => service.bindSessionController(child.sessionController))
+  })
   ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: route, auth: 'required', handler: handler(service) }))
   ctx.tools.register(studioTool(service))
 }

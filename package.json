@@ -1,6 +1,6 @@
 {
   "name": "dsh-mode-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "模式工坊 · DSH 自定义模式管理器",
   "type": "module",

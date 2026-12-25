@@ -42,15 +42,17 @@ export function handler(service) {
 }
 
 export function studioTool(service) {
+  const actions = ['list','catalog','builtin','version','export','import','config','preview',...writes]
   return {
     name: 'mode_studio',
     description: '管理模式工坊。list 查看 ID 和修订号；catalog 查工具与技能；version / export 读模式；builtin 转换内置预设；preview 核对已启用模式的提示词与工具。save 传 mode，省略 id 新建；toggle 传 enabled；restore 传 rev。写操作影响整个配置，要求当前 revision 和用户逐次批准。',
     parameters: { type: 'object', additionalProperties: false, required: ['action'], properties: {
-      action: { type: 'string', enum: ['list','catalog','builtin','version','export','import','config','preview',...writes] },
+      action: { type: 'string', enum: actions },
       body: { type: 'string', description: 'JSON 对象字符串，如 {"id":"studio-…"}；import 传 {"json":"导出的 JSON 字符串"}，仅解析成停用草稿。' },
     } },
     output: { schema: { type: 'string' }, render: (_, text) => [{ type: 'text', text }] },
     async execute({ action, body = '{}' }, exec) {
+      check(actions.includes(action), '不支持该操作')
       check(body.length <= limit, '输入过长')
       const input = JSON.parse(body)
       if (action === 'list' || action === 'catalog') {
@@ -60,7 +62,6 @@ export function studioTool(service) {
           { tools: s.tools.map(t => t.name), skills: s.skills.map(x => x.name), servers: s.servers,
             builtins: s.builtins.map(b => b.id), notices: s.notices, unavailable: s.tools.filter(t=>t.unavailable).map(t=>t.name) })
       }
-      check(!['snapshot','__proto__'].includes(action), '不支持该操作')
       if (writes.has(action)) {
         const approval = exec?.agent?.ctx.get('approval')
         check(approval?.request, '需要用户逐次批准，当前无法申请')

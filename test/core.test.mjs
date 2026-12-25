@@ -57,8 +57,8 @@ test('stable id, bounded history, rollback as new revision, stale and default pr
   assert.equal(s.records[0].history[0].rev,20)
   assert.deepEqual(decode(JSON.stringify(s)),s)
   assert.throws(()=>change(s,'delete',{id,revision:20}),/Stale/)
-  assert.throws(()=>change(s,'delete',{id,revision:21},id),/default/)
-  assert.throws(()=>change(s,'toggle',{id,revision:21,enabled:false},id),/default/)
+  assert.throws(()=>change(s,'delete',{id,revision:21},new Set([id])),/default/)
+  assert.throws(()=>change(s,'toggle',{id,revision:21,enabled:false},new Set([id])),/default/)
   assert.throws(()=>change(s,'save',{mode:s.records[0].mode,revision:21}),/in use/)
   assert.equal(change(s,'delete',{id,revision:21}).next.records.length,0)
 })
@@ -104,6 +104,7 @@ test('browser transport requires authenticated same-origin owner; tool writes re
   assert.equal(await post(headers),200);assert.equal(writes,1)
   const tool=studioTool(svc);const args={action:'save',body:JSON.stringify({mode,revision:0})}
   const exec=response=>({agent:{ctx:{get:()=>({request:async()=>response})}},signal:new AbortController().signal})
+  await assert.rejects(tool.execute({action:'setDefault'},exec('allowed-once')),/不支持/);assert.equal(writes,1)
   await assert.rejects(tool.execute(args,exec('rejected')));assert.equal(writes,1)
   assert.equal(await tool.execute(args,exec('allowed-once')),'{"count":2}')
 })

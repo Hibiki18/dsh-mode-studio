@@ -14,8 +14,17 @@
 
 1. 点击 **新建模式**，或在 **模板库** 中选择自由聊天、深度研究、只读审阅、文学创作、双语翻译。也可以从本机内置模式生成可编辑副本。转换会保留能识别的提示词、工具和上下文，并将 PTC、常驻终端等能力转换为工坊支持的原生工具配置。内置模式的副本默认停用。
 2. 填写名称并启用模式。按需调整 **提示词**、**工具**、**技能**和**上下文**，再检查草稿并确认保存。
-3. 在新会话中选择此模式。要设置新会话默认选中的模式，请使用 DSH 的 **设置 → Agent 模式**。
+3. 在新会话中选择此模式，或在模式工坊中把它设为默认。
 4. 在已启用的模式上打开 **实际预览**，查看默认模型下 DSH 组装的系统提示词和预设工具。预览无需调用模型。会话运行时可能加入时间、技能、联网或按需 MCP 等动态信息，显示的 Token 数为估算值。
+
+## 设置新会话默认模式
+
+在 **设置 → 模式工坊 → 新会话默认模式** 选择当前可用的内置模式或已启用的自定义模式。
+
+- **全局默认模式**与 DSH 的原生 Agent 预设设置共用同一项。点击 **恢复 DSH 默认** 可撤销手动设置。
+- **工作区默认模式**单独为每个工作区保存。选择 **继承全局默认模式** 可清除该工作区的覆盖设置。
+- 新建会话时，先使用显式指定的模式，再使用可用的工作区默认模式，最后使用全局默认模式。已开始的会话继续使用会话中记录的模式。
+- 停用或删除自定义模式前，请先更换使用它的全局和工作区默认设置。
 
 ## 配置提示词、工具与技能
 
@@ -48,3 +57,5 @@ npm pack
 Mode Studio lets you create local Agent modes for DeepSeek Harness Desktop 0.3.0-rc.3. Clone or download this repository and add the folder containing `package.json` in **Plugins → Add plugin**. The front-end bundle is included.
 
 Open **Settings → Mode Studio**, start from a template or create a mode, then review its prompt, tools, skills, and context. Save it as enabled and select it in a new session. You can preview the assembled prompt, export a mode as JSON, or restore a previous revision. Keep a mode enabled while existing sessions still depend on it to resume.
+
+Under **New session defaults**, choose a global mode and optional overrides for individual workspaces. A new session uses its workspace's available default or the global default. An explicitly selected mode takes precedence.

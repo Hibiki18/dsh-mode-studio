@@ -177,8 +177,8 @@ export function Editor({ draft, setDraft, submit, cancel }) {
     {tab==='basic' && <>
       <label className="ms-field">{t('模式名称','Mode name')}<input maxLength={64} value={m.name} aria-invalid={invalidName} aria-describedby={invalidName?problemId:undefined} autoFocus placeholder={t('例如：只读审阅','Example: Read-only review')} onChange={e=>patch({name:e.target.value})}/></label>
       <label className="ms-field">{t('描述','Description')}<textarea rows={3} maxLength={500} value={m.description} onChange={e=>patch({description:e.target.value})}/></label>
-      <Switch value={m.enabled} disabled={current?.isDefault} change={enabled=>patch({enabled})} title={t('启用模式','Enable mode')}
-        detail={current?.isDefault?t('停用前请先更换默认模式。','Change the default before disabling.') : t('启用后可从原生模式列表选择。停用可能影响历史会话恢复。','Enabled modes appear in the native list. Disabling may prevent past sessions from resuming.')}/>
+      <Switch value={m.enabled} disabled={m.enabled && (current?.isDefault || current?.isWorkspaceDefault)} change={enabled=>patch({enabled})} title={t('启用模式','Enable mode')}
+        detail={current?.isDefault || current?.isWorkspaceDefault?t('停用前请先更换对应的默认模式。','Change the assigned default before disabling.') : t('启用后可从原生模式列表选择。停用可能影响历史会话恢复。','Enabled modes appear in the native list. Disabling may prevent past sessions from resuming.')}/>
       <Summary mode={m}/><small>{draft.id || t('首次保存时生成固定 ID，改名不改变 ID。','A stable ID is assigned on first save.')}</small>
     </>}
     {tab==='prompt' && <Prompt m={m} patch={patch}/>}

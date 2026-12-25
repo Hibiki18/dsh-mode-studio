@@ -1,0 +1,26 @@
+{
+  "name": "dsh-mode-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "模式工坊 · DSH 自定义模式管理器",
+  "type": "module",
+  "engines": { "dsh": "^0.3.0-rc.3" },
+  "exports": {
+    ".": "./index.js",
+    "./prompt": "./prompt.js",
+    "./skill-provider": "./skill-provider.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": ["*.js", "locale/*.json", "icon.svg", "cordis.patch.yml", "README.md"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-settings"] }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-isolation=none test/*.test.mjs"
+  },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

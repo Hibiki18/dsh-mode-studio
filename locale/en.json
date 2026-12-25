@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mode studio",
+    "description": "Create custom agent modes in Settings. Choose tools, skills and context, edit prompts, preview and restore versions. Select saved modes in new sessions. Export a backup before disabling or deleting a mode: existing sessions may no longer resume."
+  }
+}

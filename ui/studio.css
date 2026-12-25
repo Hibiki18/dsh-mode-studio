@@ -1,0 +1,61 @@
+.dsh-ms{--ink:var(--dsw-alias-label-primary);--muted:var(--dsw-alias-label-secondary);--line:var(--dsw-alias-border-l1);--line2:var(--dsw-alias-border-l2);--layer:var(--dsw-alias-bg-layer-1);--soft:var(--dsw-alias-bg-layer-2);--accent:var(--dsw-alias-brand-primary);--error:var(--dsw-alias-state-error-primary);--ok:var(--dsw-alias-state-success-primary);--warn:var(--dsw-alias-state-warn-primary);color:var(--ink);font-size:14px;line-height:1.55;width:100%;height:100%;min-height:0;overflow:auto;container-type:inline-size;overflow-wrap:anywhere;overscroll-behavior:contain}
+.dsh-ms *{box-sizing:border-box;min-width:0}
+.dsh-ms :where(h2,h3,p,fieldset,pre){margin:0;padding:0;border:0}
+.dsh-ms .ms-wrap,.dsh-ms .ms-body,.dsh-ms .ms-card,.dsh-ms .ms-confirm{display:flex;flex-direction:column;gap:14px}
+.dsh-ms .ms-wrap{max-width:800px;margin:auto;padding:22px 26px 44px}
+.dsh-ms .ms-body{min-inline-size:0}
+.dsh-ms h2{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.dsh-ms h3{font-size:15px;font-weight:600}
+.dsh-ms header{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dsh-ms :where(header,.ms-empty) svg{color:var(--accent);flex:none}
+.dsh-ms :where(small,p,.ms-id){display:block;color:var(--muted);font-size:13px;white-space:pre-wrap}
+.dsh-ms .ms-id{font:11px ui-monospace,monospace}
+.dsh-ms .ms-row,.dsh-ms .ms-actions,.dsh-ms .ms-setting,.dsh-ms .ms-radio,.dsh-ms .ms-chips,.dsh-ms .ms-tabs,.dsh-ms .ms-var{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dsh-ms .ms-row,.dsh-ms .ms-setting{justify-content:space-between}
+.dsh-ms .ms-grow,.dsh-ms .ms-setting>div{flex:1}
+.dsh-ms .ms-end{justify-content:flex-end;border-top:1px solid var(--line);padding-top:14px}
+.dsh-ms .ms-card,.dsh-ms .ms-group,.dsh-ms .ms-template,.dsh-ms .ms-empty,.dsh-ms .ms-confirm{border:1px solid var(--line);border-radius:14px;background:var(--layer);padding:16px}
+.dsh-ms .ms-card,.dsh-ms .ms-confirm{gap:10px}
+.dsh-ms .ms-empty{text-align:center;display:grid;gap:10px;justify-items:center;padding:36px 14px;border-style:dashed}
+.dsh-ms .ms-grid,.dsh-ms .ms-choices{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dsh-ms :where(button,input,textarea){font:inherit;color:inherit;accent-color:var(--accent)}
+.dsh-ms :where(button,summary,.ms-choice,.ms-radio){cursor:pointer}
+.dsh-ms .ms-template{text-align:start;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.dsh-ms .ms-template span{font-size:13px;margin-top:auto;padding-top:5px;color:var(--accent)}
+.dsh-ms .ms-button{font-size:13px;font-weight:500;border:1px solid var(--line2);background:var(--layer);color:var(--ink);border-radius:9px;padding:6px 12px;line-height:1.45}
+.dsh-ms :is(.ms-button,.ms-template):is(:hover,[aria-pressed=true]):not(:disabled){background:var(--soft);border-color:var(--accent)}
+.dsh-ms .ms-button.primary,.dsh-ms .ms-confirm,.dsh-ms .ms-button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 9%,var(--layer));border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.dsh-ms .ms-button.primary{color:var(--accent);font-weight:650}
+.dsh-ms .ms-button.link{background:transparent;border-color:transparent;color:var(--accent);padding-inline:4px}
+.dsh-ms .ms-button.danger,.dsh-ms .bad,.dsh-ms .ms-error{color:var(--error)}
+.dsh-ms .good,.dsh-ms .ms-success{color:var(--ok)}
+.dsh-ms :is(button,input,textarea):disabled{opacity:.52;cursor:default}
+.dsh-ms :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dsh-ms .ms-switch{border:0;width:34px;min-width:34px;height:20px;border-radius:15px;background:var(--dsw-alias-state-idle-primary);padding:3px}
+.dsh-ms .ms-switch[aria-checked=true]{background:var(--accent)}
+.dsh-ms .ms-switch span{display:block;width:14px;height:14px;border-radius:50%;background:var(--dsw-alias-bg-base)}
+.dsh-ms .ms-switch[aria-checked=true] span{margin-left:14px}
+.dsh-ms .ms-setting{padding:12px 0;gap:16px;flex-wrap:nowrap}
+.dsh-ms .ms-setting+.ms-setting{border-top:1px solid var(--line)}
+.dsh-ms .ms-setting:first-child{padding-top:0}.dsh-ms .ms-setting:last-child{padding-bottom:0}
+.dsh-ms .ms-field{display:grid;gap:6px;font-size:13px;font-weight:550}
+.dsh-ms :is(input:not([type]),input[type=search],textarea){padding:9px 11px;background:var(--dsw-alias-bg-base);color:var(--ink);border:1px solid var(--line2);border-radius:9px;width:100%;font-size:14px;font-weight:400}
+.dsh-ms input.ms-find[type=search]{max-width:48%;padding:5px 10px}
+.dsh-ms textarea{resize:vertical;line-height:1.65}
+.dsh-ms .ms-choice{display:flex;align-items:start;gap:8px;padding:9px 6px;border-radius:8px}
+.dsh-ms .ms-choice:hover{background:var(--soft)}
+.dsh-ms .ms-choice b{font-size:13px;font-weight:550}
+.dsh-ms .ms-choice code,.dsh-ms .ms-choice small{display:block;max-height:6.2em;overflow:auto;color:var(--muted)}
+.dsh-ms .ms-choice em,.dsh-ms .warn{color:var(--warn);font-style:normal}
+.dsh-ms .ms-choice em{font-size:11px;margin-left:5px}
+.dsh-ms :where(code,pre,.ms-vars button){font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.dsh-ms pre{max-height:380px;overflow:auto;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--soft);user-select:text}
+.dsh-ms .ms-var{display:grid;grid-template-columns:minmax(86px,1fr) minmax(100px,2fr) auto}
+.dsh-ms .ms-tabs{border-bottom:1px solid var(--line);padding-bottom:8px;gap:4px}
+.dsh-ms .ms-tabs button{border-color:transparent;background:transparent;padding-inline:9px}
+.dsh-ms .ms-chips span,.dsh-ms .ms-status{font-size:12px;background:var(--soft);border-radius:7px;padding:3px 7px}
+.dsh-ms .ms-chips{color:var(--muted);gap:6px}
+.dsh-ms .ms-notes,.dsh-ms .ms-error,.dsh-ms .ms-success{padding:10px 12px;background:var(--soft);border-radius:9px;font-size:13px;white-space:pre-line}
+.dsh-ms summary{font-size:13px;color:var(--muted);margin-bottom:6px}
+.dsh-ms progress{width:100%;height:5px;accent-color:var(--accent)}
+@container (max-width:520px){.dsh-ms .ms-wrap{padding:14px 12px 32px}.dsh-ms .ms-grid,.dsh-ms .ms-choices{grid-template-columns:1fr}.dsh-ms .ms-card,.dsh-ms .ms-group{padding:12px}.dsh-ms .ms-button{padding:6px 9px}.dsh-ms .ms-var{grid-template-columns:1fr}.dsh-ms .ms-grow[type=search]{flex-basis:100%}}

@@ -54,6 +54,7 @@ export function createStudio(ctx, config) {
     return rows.filter(row => !row.broken && !library.failures.has(row.id) &&
       !(codingDisabled && row.name === undefined && codingPreset(row.id)))
   }
+  const defaultChoices = (rows, settings) => defaultOptions(rows, settings).map(({ id, name }) => ({ id, name }))
   let workspaceDefaultsReady = false
 
   async function workspaceDefault(workspaceId) {
@@ -73,6 +74,16 @@ export function createStudio(ctx, config) {
     if (!dispose) return
     workspaceDefaultsReady = true
     return () => { workspaceDefaultsReady = false; dispose() }
+  }
+
+  async function workspaceDefaultSettings(workspaceId) {
+    check(workspaceDefaultsReady, '宿主暂不支持工作区默认模式 / Workspace defaults unavailable')
+    check(listWorkspaces().some(workspace => workspace.id === workspaceId), '找不到工作区，请刷新 / Workspace not found. Refresh and try again.')
+    return {
+      revision: library.state.revision,
+      presetId: library.state.workspaceDefaults.find(entry => entry.workspaceId === workspaceId)?.presetId ?? null,
+      options: defaultChoices(await roster(), readSettings()),
+    }
   }
 
   async function setDefault(body) {
@@ -121,7 +132,7 @@ export function createStudio(ctx, config) {
     try { skills = await listSkills(ctx, notices) } catch (e) { notices.push(visibleMessage(e)) }
     return { revision: library.state.revision, defaults: defaults(ctx), tools, skills, servers, notices,
       newSessionDefaults: {
-        options: defaultOptions(rows, settings).map(({ id, name }) => ({ id, name })),
+        options: defaultChoices(rows, settings),
         global: { presetId: defaultId ?? null, revision: global?.revision ?? null,
           canReset: typeof ctx.get('settings')?.mutate === 'function' && typeof global?.user?.selectedDefault === 'string' },
         workspaceDefaultsReady, workspaces,
@@ -139,6 +150,7 @@ export function createStudio(ctx, config) {
     return library.run(async () => {
       check(body && typeof body === 'object' && !Array.isArray(body), '请求无效 / Invalid request')
       if (action === 'snapshot') return snapshot()
+      if (action === 'workspaceDefault') return workspaceDefaultSettings(body.workspaceId)
       if (action === 'builtin') return copyBuiltin(ctx, body.id)
       if (action === 'import') return importMode(body.json)
       if (action === 'export') return exportMode(body.mode ?? record(body.id).mode)

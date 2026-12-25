@@ -90,11 +90,19 @@ test('workspace defaults survive restart, preserve explicit choices, and fall ba
   await studio.start()
   const unbind = studio.bindSessionController(host.controller)
   const set = (workspaceId, presetId, revision) => studio.run('setDefault', { scope: 'workspace', workspaceId, presetId, revision })
+  const menu = workspaceId => studio.run('workspaceDefault', { workspaceId })
+  await assert.rejects(menu('missing'), /Workspace not found/)
+  assert.equal((await menu('gamma')).presetId, null)
   await assert.rejects(set('missing', 'chat', 1), /Workspace not found/)
   await assert.rejects(set('alpha', 'missing', 1), /Preset unavailable/)
   await set('alpha', host.id, 1)
   await assert.rejects(set('beta', 'chat', 1), /Stale revision/)
   await set('beta', 'chat', 2)
+  const alphaMenu = await menu('alpha')
+  assert.equal(alphaMenu.presetId, host.id)
+  assert.equal(alphaMenu.revision, 3)
+  assert.ok(alphaMenu.options.some(row => row.id === host.id))
+  assert.equal((await menu('beta')).presetId, 'chat')
   assert.ok((await studio.run('snapshot')).records[0].isWorkspaceDefault)
   await assert.rejects(studio.run('toggle', { id: host.id, enabled: false, revision: 3 }), /workspace default/)
 
@@ -108,6 +116,7 @@ test('workspace defaults survive restart, preserve explicit choices, and fall ba
   assert.equal((await host.controller.create({ workspaceId: 'gamma' })).presetId, 'standard')
   host.presets.get('chat').broken = 'test failure'
   assert.equal((await host.controller.create({ workspaceId: 'beta' })).presetId, 'standard')
+  assert.ok(!(await menu('beta')).options.some(row => row.id === 'chat'))
   delete host.presets.get('chat').broken
 
   host.failSave(true)

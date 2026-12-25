@@ -458,9 +458,7 @@ function Editor({ draft, setDraft, submit, cancel }) {
 
 // ui/defaults.jsx
 var import_react4 = __toESM(require("react"), 1);
-function ModeSelect({ label, presetId, emptyLabel, disabled, change }) {
-  const { t, data } = useUI();
-  const { options } = data.newSessionDefaults;
+function presetLabel({ id, name }, t) {
   const names2 = {
     standard: t("标准", "Standard"),
     chat: t("聊天", "Chat"),
@@ -468,56 +466,72 @@ function ModeSelect({ label, presetId, emptyLabel, disabled, change }) {
     ptc: "PTC",
     minimal: t("极简", "Minimal")
   };
+  return name ?? (Object.hasOwn(names2, id) ? names2[id] : id);
+}
+function GlobalDefault({ save }) {
+  const { t, data } = useUI();
+  const { global, options } = data.newSessionDefaults;
+  const presetId = global.presetId;
   const missing = presetId && !options.some((option) => option.id === presetId);
-  return /* @__PURE__ */ import_react4.default.createElement("label", { className: "ms-field" }, label, /* @__PURE__ */ import_react4.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement("section", { className: "ms-card" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("新会话默认模式", "New session defaults")), /* @__PURE__ */ import_react4.default.createElement("p", null, t(
+    "从工作区名称右侧的「…」菜单可为该工作区单独设置默认模式。",
+    "Use the … menu next to a workspace name to set its own default."
+  )), /* @__PURE__ */ import_react4.default.createElement("label", { className: "ms-field" }, t("全局默认模式", "Global default mode"), /* @__PURE__ */ import_react4.default.createElement(
     "select",
     {
       className: "ms-select",
       value: presetId ?? "",
-      disabled,
-      onChange: (event) => change(event.target.value || null)
-    },
-    /* @__PURE__ */ import_react4.default.createElement("option", { value: "", disabled: !emptyLabel }, emptyLabel || t("未设置", "None set")),
-    missing && /* @__PURE__ */ import_react4.default.createElement("option", { value: presetId, disabled: true }, t("不可用", "Unavailable"), " · ", presetId),
-    options.map(({ id, name }) => /* @__PURE__ */ import_react4.default.createElement("option", { key: id, value: id }, name ?? (Object.hasOwn(names2, id) ? names2[id] : id)))
-  ));
-}
-function NewSessionDefaults({ save }) {
-  const { t, data } = useUI();
-  const { global, workspaces, workspaceDefaultsReady } = data.newSessionDefaults;
-  const [workspaceId, setWorkspaceId] = (0, import_react4.useState)("");
-  const workspace = workspaces.find((row) => row.id === workspaceId);
-  return /* @__PURE__ */ import_react4.default.createElement("section", { className: "ms-card" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("新会话默认模式", "New session defaults")), /* @__PURE__ */ import_react4.default.createElement("p", null, t(
-    "新会话优先使用可用的工作区默认模式，其余新会话使用全局默认模式。",
-    "New sessions use an available workspace default or fall back to the global default."
-  )), /* @__PURE__ */ import_react4.default.createElement(
-    ModeSelect,
-    {
-      label: t("全局默认模式", "Global default mode"),
-      presetId: global.presetId,
       disabled: global.revision === null,
-      change: (presetId) => save("global", presetId)
-    }
-  ), global.canReset && /* @__PURE__ */ import_react4.default.createElement("div", { className: "ms-actions" }, /* @__PURE__ */ import_react4.default.createElement(Button, { kind: "link", onClick: () => save("global", null) }, t("恢复 DSH 默认", "Reset to DSH default"))), global.revision === null && /* @__PURE__ */ import_react4.default.createElement("small", null, t("全局默认设置暂不可用。", "Global default settings are unavailable.")), /* @__PURE__ */ import_react4.default.createElement("div", { className: "ms-grid" }, /* @__PURE__ */ import_react4.default.createElement("label", { className: "ms-field" }, t("工作区", "Workspace"), /* @__PURE__ */ import_react4.default.createElement(
-    "select",
-    {
-      className: "ms-select",
-      value: workspace?.id ?? "",
-      onChange: (event) => setWorkspaceId(event.target.value),
-      disabled: !workspaceDefaultsReady || !workspaces.length
+      onChange: (event) => save(event.target.value)
     },
-    /* @__PURE__ */ import_react4.default.createElement("option", { value: "" }, t("选择工作区", "Select a workspace")),
-    workspaces.map((row) => /* @__PURE__ */ import_react4.default.createElement("option", { key: row.id, value: row.id }, row.title || row.path))
-  )), /* @__PURE__ */ import_react4.default.createElement(
-    ModeSelect,
-    {
-      label: t("工作区默认模式", "Workspace default mode"),
-      presetId: workspace?.presetId,
-      emptyLabel: t("继承全局默认模式", "Use the global default"),
-      disabled: !workspaceDefaultsReady || !workspace,
-      change: (presetId) => save("workspace", presetId, workspace.id)
-    }
-  )), workspace && /* @__PURE__ */ import_react4.default.createElement("small", null, workspace.path), !workspaceDefaultsReady ? /* @__PURE__ */ import_react4.default.createElement("small", null, t("当前宿主未提供工作区会话入口。", "Workspace session creation is unavailable on this host.")) : !workspaces.length && /* @__PURE__ */ import_react4.default.createElement("small", null, t("在 DSH 添加工作区后即可单独设置。", "Add a workspace in DSH to set its default.")));
+    /* @__PURE__ */ import_react4.default.createElement("option", { value: "", disabled: true }, t("未设置", "None set")),
+    missing && /* @__PURE__ */ import_react4.default.createElement("option", { value: presetId, disabled: true }, t("不可用", "Unavailable"), " · ", presetId),
+    options.map((row) => /* @__PURE__ */ import_react4.default.createElement("option", { key: row.id, value: row.id }, presetLabel(row, t)))
+  )), global.canReset && /* @__PURE__ */ import_react4.default.createElement("div", { className: "ms-actions" }, /* @__PURE__ */ import_react4.default.createElement(Button, { kind: "link", onClick: () => save(null) }, t("恢复 DSH 默认", "Reset to DSH default"))), global.revision === null && /* @__PURE__ */ import_react4.default.createElement("small", null, t("全局默认设置暂不可用。", "Global default settings are unavailable.")));
+}
+function registerWorkspaceDefaultMenu(ctx) {
+  const menuId = "dsh-mode-studio.workspace-default";
+  ctx.slots.inject("contextMenu.icon", () => ctx.slots.register({ name: "contextMenu.icon", key: menuId }, () => /* @__PURE__ */ import_react4.default.createElement(Mark, { size: 16 })));
+  ctx.effect(() => {
+    const lifetime = new AbortController();
+    const dispose = ctx.contextMenus.register({
+      id: menuId,
+      target: "workspace",
+      order: 200,
+      async resolve({ workspaceId }, signal) {
+        const zh = ctx.locale.getLocale().active.startsWith("zh");
+        const t = (zhText, enText) => zh ? zhText : enText;
+        const label = t("工作区默认模式", "Workspace default mode");
+        let data;
+        try {
+          data = await api("workspaceDefault", { workspaceId }, signal);
+        } catch {
+          if (signal.aborted) return [];
+          return [{ id: "mode", label: t("工作区默认模式暂不可用", "Workspace default unavailable"), disabled: true }];
+        }
+        const choice = (id, text, presetId) => ({
+          id,
+          label: presetId === data.presetId ? text + " ✓" : text,
+          failureLabel: t("保存工作区默认模式失败，请重新打开菜单后重试。", "Could not save the workspace default. Reopen the menu and try again."),
+          async run() {
+            if (presetId === data.presetId) return;
+            await api("setDefault", { scope: "workspace", workspaceId, presetId, revision: data.revision }, lifetime.signal);
+            ctx.contextMenus.notify(t("工作区默认模式已保存。", "Workspace default saved."), true);
+          }
+        });
+        const children = [choice("inherit", t("继承全局默认模式", "Use the global default"), null)];
+        if (data.presetId && !data.options.some((row) => row.id === data.presetId)) {
+          children.push({ id: "unavailable", label: `${t("当前模式不可用", "Current mode unavailable")} · ${data.presetId}`, disabled: true });
+        }
+        for (const row of data.options) children.push(choice(`preset:${row.id}`, presetLabel(row, t), row.id));
+        return [{ id: "mode", label, icon: { key: menuId }, children }];
+      }
+    });
+    return () => {
+      lifetime.abort();
+      dispose();
+    };
+  });
 }
 
 // ui/studio.css
@@ -609,9 +623,9 @@ function Studio({ ctx, memory }) {
     setNotice((type === "delete" ? t("已删除。", "Deleted.") : t("已保存。启用的模式可在新会话中选择。", "Saved. Choose an enabled mode in a new session.")) + (result.notified ? "" : t(" 若列表未更新，请刷新页面。", " Refresh the page if the list did not update.")));
     setData(await request("snapshot"));
   });
-  const saveDefault = (scope, presetId, workspaceId) => action(async () => {
-    const revision = scope === "global" ? data.newSessionDefaults.global.revision : data.revision;
-    await request("setDefault", { scope, presetId, workspaceId, revision });
+  const saveDefault = (presetId) => action(async () => {
+    const revision = data.newSessionDefaults.global.revision;
+    await request("setDefault", { scope: "global", presetId, revision });
     setNotice(t("默认模式已保存。下次新建会话时生效。", "Default saved. It applies when you create a new session."));
     setData(await request("snapshot"));
   });
@@ -625,7 +639,7 @@ function Studio({ ctx, memory }) {
     });
   };
   const rows = data?.records.filter((r) => (r.mode.name + " " + r.mode.description).toLowerCase().includes(query.toLowerCase()));
-  return /* @__PURE__ */ import_react5.default.createElement(UI.Provider, { value: { t, zh, request, action, refresh, data } }, /* @__PURE__ */ import_react5.default.createElement("section", { ref: root, className: "dsh-ms", "aria-busy": busy }, /* @__PURE__ */ import_react5.default.createElement("style", null, studio_default), /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-wrap" }, /* @__PURE__ */ import_react5.default.createElement("header", { className: "ms-row" }, /* @__PURE__ */ import_react5.default.createElement(Mark, { size: 23 }), /* @__PURE__ */ import_react5.default.createElement("h2", null, t("模式工坊", "Mode studio")), /* @__PURE__ */ import_react5.default.createElement("span", { className: "ms-grow" }), !page && /* @__PURE__ */ import_react5.default.createElement(Button, { disabled: busy, onClick: refresh }, t("刷新", "Refresh"))), busy && /* @__PURE__ */ import_react5.default.createElement("progress", { "aria-label": t("处理中", "Working") }), error && /* @__PURE__ */ import_react5.default.createElement("div", { role: "alert", className: "ms-error" }, error), notice && /* @__PURE__ */ import_react5.default.createElement("div", { role: "status", className: "ms-success" }, notice), data && /* @__PURE__ */ import_react5.default.createElement("fieldset", { disabled: busy, className: "ms-body" }, /* @__PURE__ */ import_react5.default.createElement(Notes, { messages: data.notices }), discard && /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-confirm" }, /* @__PURE__ */ import_react5.default.createElement("strong", null, t("放弃尚未保存的更改？", "Discard unsaved changes?")), /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-actions" }, /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => setDiscard(false) }, t("继续编辑", "Keep editing")), /* @__PURE__ */ import_react5.default.createElement(Button, { kind: "danger", onClick: back }, t("放弃", "Discard")))), draft ? /* @__PURE__ */ import_react5.default.createElement("fieldset", { disabled: discard, className: "ms-body" }, /* @__PURE__ */ import_react5.default.createElement(Editor, { draft, setDraft, cancel, submit: () => mutate("save", { id: draft.id, mode: draft.mode }) })) : page?.type === "templates" ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("div", null, /* @__PURE__ */ import_react5.default.createElement(Button, { kind: "link", onClick: back }, t("← 我的模式", "← My modes"))), /* @__PURE__ */ import_react5.default.createElement(Templates, { open })) : page ? /* @__PURE__ */ import_react5.default.createElement(Detail, { page, back, open, mutate }) : /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement(NewSessionDefaults, { save: saveDefault }), /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-actions" }, /* @__PURE__ */ import_react5.default.createElement(Button, { kind: "primary", onClick: () => open(makeMode()) }, t("＋ 新建模式", "+ New mode")), /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => setPage({ type: "templates" }) }, t("模板库", "Templates")), /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => file.current?.click() }, t("导入 JSON", "Import JSON")), /* @__PURE__ */ import_react5.default.createElement("input", { type: "file", accept: ".json,application/json", hidden: true, ref: file, onChange: importFile })), !!data.records.length && /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-row" }, /* @__PURE__ */ import_react5.default.createElement("strong", null, t("我的模式", "My modes"), " · ", data.records.length), /* @__PURE__ */ import_react5.default.createElement("input", { className: "ms-find", type: "search", placeholder: t("搜索模式", "Search modes"), value: query, onChange: (e) => setQuery(e.target.value) })), !data.records.length && /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-empty" }, /* @__PURE__ */ import_react5.default.createElement(Mark, { size: 32 }), /* @__PURE__ */ import_react5.default.createElement("h3", null, t("从一个模板开始", "Start with a template")), /* @__PURE__ */ import_react5.default.createElement("p", null, t("选择自由聊天、深度研究等模板，或从本机内置模式创建副本。", "Choose chat, research and more, or make an editable copy of a built-in mode.")), /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => setPage({ type: "templates" }) }, t("浏览模板 →", "Browse templates →"))), !!data.records.length && !rows.length && /* @__PURE__ */ import_react5.default.createElement("small", null, t("没有匹配的模式。", "No matches.")), rows.map((row) => /* @__PURE__ */ import_react5.default.createElement(Card, { key: row.id + row.rev, row, open, show: setPage, mutate })))), !data && !busy && /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: refresh }, t("重新读取", "Retry")))));
+  return /* @__PURE__ */ import_react5.default.createElement(UI.Provider, { value: { t, zh, request, action, refresh, data } }, /* @__PURE__ */ import_react5.default.createElement("section", { ref: root, className: "dsh-ms", "aria-busy": busy }, /* @__PURE__ */ import_react5.default.createElement("style", null, studio_default), /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-wrap" }, /* @__PURE__ */ import_react5.default.createElement("header", { className: "ms-row" }, /* @__PURE__ */ import_react5.default.createElement(Mark, { size: 23 }), /* @__PURE__ */ import_react5.default.createElement("h2", null, t("模式工坊", "Mode studio")), /* @__PURE__ */ import_react5.default.createElement("span", { className: "ms-grow" }), !page && /* @__PURE__ */ import_react5.default.createElement(Button, { disabled: busy, onClick: refresh }, t("刷新", "Refresh"))), busy && /* @__PURE__ */ import_react5.default.createElement("progress", { "aria-label": t("处理中", "Working") }), error && /* @__PURE__ */ import_react5.default.createElement("div", { role: "alert", className: "ms-error" }, error), notice && /* @__PURE__ */ import_react5.default.createElement("div", { role: "status", className: "ms-success" }, notice), data && /* @__PURE__ */ import_react5.default.createElement("fieldset", { disabled: busy, className: "ms-body" }, /* @__PURE__ */ import_react5.default.createElement(Notes, { messages: data.notices }), discard && /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-confirm" }, /* @__PURE__ */ import_react5.default.createElement("strong", null, t("放弃尚未保存的更改？", "Discard unsaved changes?")), /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-actions" }, /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => setDiscard(false) }, t("继续编辑", "Keep editing")), /* @__PURE__ */ import_react5.default.createElement(Button, { kind: "danger", onClick: back }, t("放弃", "Discard")))), draft ? /* @__PURE__ */ import_react5.default.createElement("fieldset", { disabled: discard, className: "ms-body" }, /* @__PURE__ */ import_react5.default.createElement(Editor, { draft, setDraft, cancel, submit: () => mutate("save", { id: draft.id, mode: draft.mode }) })) : page?.type === "templates" ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("div", null, /* @__PURE__ */ import_react5.default.createElement(Button, { kind: "link", onClick: back }, t("← 我的模式", "← My modes"))), /* @__PURE__ */ import_react5.default.createElement(Templates, { open })) : page ? /* @__PURE__ */ import_react5.default.createElement(Detail, { page, back, open, mutate }) : /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement(GlobalDefault, { save: saveDefault }), /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-actions" }, /* @__PURE__ */ import_react5.default.createElement(Button, { kind: "primary", onClick: () => open(makeMode()) }, t("＋ 新建模式", "+ New mode")), /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => setPage({ type: "templates" }) }, t("模板库", "Templates")), /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => file.current?.click() }, t("导入 JSON", "Import JSON")), /* @__PURE__ */ import_react5.default.createElement("input", { type: "file", accept: ".json,application/json", hidden: true, ref: file, onChange: importFile })), !!data.records.length && /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-row" }, /* @__PURE__ */ import_react5.default.createElement("strong", null, t("我的模式", "My modes"), " · ", data.records.length), /* @__PURE__ */ import_react5.default.createElement("input", { className: "ms-find", type: "search", placeholder: t("搜索模式", "Search modes"), value: query, onChange: (e) => setQuery(e.target.value) })), !data.records.length && /* @__PURE__ */ import_react5.default.createElement("div", { className: "ms-empty" }, /* @__PURE__ */ import_react5.default.createElement(Mark, { size: 32 }), /* @__PURE__ */ import_react5.default.createElement("h3", null, t("从一个模板开始", "Start with a template")), /* @__PURE__ */ import_react5.default.createElement("p", null, t("选择自由聊天、深度研究等模板，或从本机内置模式创建副本。", "Choose chat, research and more, or make an editable copy of a built-in mode.")), /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: () => setPage({ type: "templates" }) }, t("浏览模板 →", "Browse templates →"))), !!data.records.length && !rows.length && /* @__PURE__ */ import_react5.default.createElement("small", null, t("没有匹配的模式。", "No matches.")), rows.map((row) => /* @__PURE__ */ import_react5.default.createElement(Card, { key: row.id + row.rev, row, open, show: setPage, mutate })))), !data && !busy && /* @__PURE__ */ import_react5.default.createElement(Button, { onClick: refresh }, t("重新读取", "Retry")))));
 }
 var plugin_default = {
   inject: ["slots", "locale"],
@@ -635,6 +649,7 @@ var plugin_default = {
     const label = () => ctx.locale.getLocale().active.startsWith("zh") ? "模式工坊" : "Mode studio";
     ctx.slots.inject("settings.section", () => ctx.slots.register({ name: "settings.section", id, order: 21, label }, () => /* @__PURE__ */ import_react5.default.createElement(Studio, { ctx, memory })));
     ctx.slots.inject("settings.section.icon", () => ctx.slots.register({ name: "settings.section.icon", id }, Mark));
+    ctx.inject(["contextMenus"], registerWorkspaceDefaultMenu);
   }
 };
 return module.exports.default;}});

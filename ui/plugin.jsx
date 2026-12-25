@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { UI, Button, Mark, Notes, Summary, TextBlock, api, saveFile, useUI } from './shared.jsx'
 import { Templates } from './templates.jsx'
 import { Editor, RealPreview } from './editor.jsx'
-import { NewSessionDefaults } from './defaults.jsx'
+import { GlobalDefault, registerWorkspaceDefaultMenu } from './defaults.jsx'
 import { makeMode, warnings } from '../model.js'
 import css from './studio.css'
 
@@ -99,9 +99,9 @@ function Studio({ ctx, memory }) {
       (result.notified?'':t(' 若列表未更新，请刷新页面。',' Refresh the page if the list did not update.')))
     setData(await request('snapshot'))
   })
-  const saveDefault=(scope,presetId,workspaceId)=>action(async()=>{
-    const revision = scope === 'global' ? data.newSessionDefaults.global.revision : data.revision
-    await request('setDefault',{scope,presetId,workspaceId,revision})
+  const saveDefault=presetId=>action(async()=>{
+    const revision = data.newSessionDefaults.global.revision
+    await request('setDefault',{scope:'global',presetId,revision})
     setNotice(t('默认模式已保存。下次新建会话时生效。','Default saved. It applies when you create a new session.'))
     setData(await request('snapshot'))
   })
@@ -130,7 +130,7 @@ function Studio({ ctx, memory }) {
           {draft ? <fieldset disabled={discard} className="ms-body"><Editor draft={draft} setDraft={setDraft} cancel={cancel} submit={()=>mutate('save',{id:draft.id,mode:draft.mode})}/></fieldset> :
           page?.type==='templates' ? <><div><Button kind="link" onClick={back}>{t('← 我的模式','← My modes')}</Button></div><Templates open={open}/></> :
           page ? <Detail page={page} back={back} open={open} mutate={mutate}/> : <>
-            <NewSessionDefaults save={saveDefault}/>
+            <GlobalDefault save={saveDefault}/>
             <div className="ms-actions"><Button kind="primary" onClick={()=>open(makeMode())}>{t('＋ 新建模式','+ New mode')}</Button>
               <Button onClick={()=>setPage({type:'templates'})}>{t('模板库','Templates')}</Button>
               <Button onClick={()=>file.current?.click()}>{t('导入 JSON','Import JSON')}</Button>
@@ -158,5 +158,6 @@ export default {
     const label=()=>ctx.locale.getLocale().active.startsWith('zh')?'模式工坊':'Mode studio'
     ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id,order:21,label},()=> <Studio ctx={ctx} memory={memory}/>))
     ctx.slots.inject('settings.section.icon',()=>ctx.slots.register({name:'settings.section.icon',id},Mark))
+    ctx.inject(['contextMenus'], registerWorkspaceDefaultMenu)
   },
 }

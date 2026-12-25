@@ -19,7 +19,7 @@
 
 ## 设置新会话默认模式
 
-在 **设置 → 模式工坊 → 新会话默认模式** 选择当前可用的内置模式或已启用的自定义模式。
+全局默认在 **设置 → 模式工坊 → 新会话默认模式** 设置。工作区默认在左侧工作区名称旁的 **… → 工作区默认模式** 设置。两处均可选择当前可用的内置模式或已启用的自定义模式。
 
 - **全局默认模式**与 DSH 的原生 Agent 预设设置共用同一项。点击 **恢复 DSH 默认** 可撤销手动设置。
 - **工作区默认模式**单独为每个工作区保存。选择 **继承全局默认模式** 可清除该工作区的覆盖设置。
@@ -58,4 +58,4 @@ Mode Studio lets you create local Agent modes for DeepSeek Harness Desktop 0.3.0
 
 Open **Settings → Mode Studio**, start from a template or create a mode, then review its prompt, tools, skills, and context. Save it as enabled and select it in a new session. You can preview the assembled prompt, export a mode as JSON, or restore a previous revision. Keep a mode enabled while existing sessions still depend on it to resume.
 
-Under **New session defaults**, choose a global mode and optional overrides for individual workspaces. A new session uses its workspace's available default or the global default. An explicitly selected mode takes precedence.
+Choose a global mode under **New session defaults**. For a workspace override, open **… → Workspace default mode** next to its name in the sidebar. A new session uses its workspace's available default or the global default. An explicitly selected mode takes precedence.

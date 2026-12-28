@@ -1,7 +1,19 @@
+import { runtimeResolve } from './runtime.js'
+
 // Only these trusted providers can become Loader rows. Third-party names are
 // *only* entries in the caller's native root allowlist, never module paths.
 const shell = process.platform === 'win32' ? 'pwsh' : 'bash'
 const otherShell = shell === 'pwsh' ? 'bash' : 'pwsh'
+
+// DSH 0.4 移除了工作流引擎和工具。旧版必须同时提供两者才能挂载隔离组。
+function supportsWorkflow() {
+  try {
+    runtimeResolve('@deepseek-ai/dsh-workflow-ptc')
+    runtimeResolve('@deepseek-ai/dsh-tool-workflow')
+    return true
+  } catch { return false }
+}
+const hasWorkflow = supportsWorkflow()
 
 function row(id, config, module = id) {
   const result = { id, name: `@deepseek-ai/dsh-${module}` }
@@ -84,14 +96,14 @@ const providers = [
     group: 'agents', requires: ['subagents'], tools: [['subagent_fork', '派生对话子代理', 'Fork a subagent', true]],
     build: () => row('tool-subagent-fork', { provider: 'fork', toolName: 'subagent_fork' }, 'tool-subagent'),
   },
-  {
+  ...(hasWorkflow ? [{
     group: 'agents', requires: ['subagents', 'ptcRuntime', 'sandboxPolicy', 'workingDirectory'],
     tools: [['workflow', '多代理工作流', 'Multi-agent workflow', true]],
     build: has => isolated('delegation', 'workflowEngine', [
       row('workflow-ptc', { provider: 'spawn' }),
       row('tool-workflow', { enableRunInBackground: has('job_output') }),
     ]),
-  },
+  }] : []),
   {
     group: 'planning', tools: [['todo_write', '管理待办事项', 'Track to-do items']],
     build: () => row('tool-todo', { allowParallelInProgress: true }),
@@ -207,6 +219,11 @@ export async function listTools(ctx, selected = [], notices = []) {
     if (catalog.has(name) || ['skill', 'run_code', '__proto__', 'constructor', 'prototype'].includes(name)) continue
     if (!/^[\p{L}\p{N}_@.:-][\p{L}\p{N}_@.:/-]{0,191}$/u.test(name)) continue
     let unavailable = names.has(name) ? undefined : registryError || '尚未在宿主注册 / Not registered on Host'
+    if (name === 'workflow' && !hasWorkflow) {
+      catalog.set(name, entry(name, 'agents', '多代理工作流', 'Multi-agent workflow', true,
+        '当前 DSH 不提供原生工作流，已跳过 / Native workflow unavailable, skipped'))
+      continue
+    }
     if (name === otherShell) {
       catalog.set(name, entry(name, 'shell', name, name, true, `当前平台使用 / Current platform uses ${shell}`))
       continue

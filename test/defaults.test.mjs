@@ -11,6 +11,7 @@ function fixture() {
   let selectedDefault
   let settingsRevision = 0
   const workspaces = new Map(['alpha', 'beta', 'gamma'].map(key => [key, { id: key, title: key, path: '/'+key }]))
+  const workspaceRegistry = { list: () => [...workspaces.values()] }
   const presets = new Map(['standard', 'chat', 'ptc'].map(id => [id, { id }]))
   const registry = {
     get defaultId() { return selectedDefault ?? 'standard' },
@@ -44,7 +45,7 @@ function fixture() {
     },
   }
   const ctx = {
-    get: key => ({ settings, workspaceRegistry: { list: () => [...workspaces.values()] } })[key],
+    get: key => ({ settings, workspaceRegistry })[key],
     agentPresets: registry,
     fiber: { entry: {} },
     tools: { getAll: () => [] },
@@ -56,9 +57,31 @@ function fixture() {
   const original = function (request) { return { receiver: this, request, presetId: request.agentPreset ?? registry.defaultId } }
   const controller = Object.create({ create: original })
   controller.typertRemote = { service: controller }
-  return { id, original, controller, workspaces, presets, state: () => decode(raw), failSave: value => { fail = value },
+  return { id, original, controller, workspaces, workspaceRegistry, presets, state: () => decode(raw), failSave: value => { fail = value },
     launch: () => createStudio(ctx, { state: { get: () => raw } }) }
 }
+
+test('0.4 workspace environments can share a directory and title without sharing defaults', async () => {
+  const host = fixture()
+  const directories = new Map([['env-a', '/shared'], ['env-b', '/shared']])
+  host.workspaceRegistry.environments = { mainDirectory: id => directories.get(id) }
+  host.workspaces.set('alpha', { id: 'alpha', title: 'Project', defaultEnvironmentId: 'env-a' })
+  host.workspaces.set('beta', { id: 'beta', title: 'Project', defaultEnvironmentId: 'env-b' })
+  const studio = host.launch()
+  await studio.start()
+  const unbind = studio.bindSessionController(host.controller)
+  await studio.run('setDefault', { scope: 'workspace', workspaceId: 'alpha', presetId: host.id, revision: 1 })
+  const snapshot = async () => (await studio.run('snapshot')).newSessionDefaults.workspaces
+  assert.deepEqual((await snapshot()).map(w => [w.path, w.presetId]), [
+    ['/shared', host.id], ['/shared', null], ['/gamma', null],
+  ])
+  directories.set('env-a', '/moved')
+  assert.equal((await snapshot())[0].path, '/moved')
+  assert.equal((await host.controller.create({ workspaceId: 'alpha' })).presetId, host.id)
+  assert.equal((await host.controller.create({ workspaceId: 'beta' })).presetId, 'standard')
+  unbind()
+  await studio.close()
+})
 
 test('native global default is shared and cannot be overwritten with a stale settings revision', async () => {
   const host = fixture()

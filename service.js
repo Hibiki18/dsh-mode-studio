@@ -119,7 +119,12 @@ export function createStudio(ctx, config) {
     const settings = readSettings()
     const global = settings.find(row => row.ns === presetSettings)
     const assignments = new Map(library.state.workspaceDefaults.map(({ workspaceId, presetId }) => [workspaceId, presetId]))
-    const workspaces = listWorkspaces().map(({ id, title, path }) => ({ id, title, path, presetId: assignments.get(id) ?? null }))
+    // 0.4 将主目录移入默认环境，多个工作区可共用目录。默认模式始终按工作区 ID 匹配。
+    const environments = ctx.get('workspaceRegistry')?.environments
+    const workspaces = listWorkspaces().map(({ id, title, path, defaultEnvironmentId }) => ({
+      id, title, path: defaultEnvironmentId ? environments?.mainDirectory(defaultEnvironmentId) ?? path : path,
+      presetId: assignments.get(id) ?? null,
+    }))
     const defaultId = globalId(rows)
     const notices = []
     const selected = [...new Set(library.state.records.flatMap(x => x.mode.tools))]

@@ -5,6 +5,10 @@ import { skillRows } from './skills.js'
 
 const native = (id, config) => ({ id, name: `@deepseek-ai/dsh-${id}`, ...(config && { config }) })
 export function definition({ id, mode }) {
+  // 只调整运行时副本，保留原配置与历史。避免旧的 workflow 选择授权给同名第三方工具。
+  if (mode.tools.includes('workflow') && !nativeNames.includes('workflow')) {
+    mode = { ...mode, tools: mode.tools.filter(name => name !== 'workflow') }
+  }
   const c = mode.context
   const plugins = [
     { id: 'studio-prompt', name: 'dsh-mode-studio/prompt', config: { mode } },

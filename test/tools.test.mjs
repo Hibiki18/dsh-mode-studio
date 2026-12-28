@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { listTools, nativeNames, toolRows } from '../tools.js'
+import { definition } from '../presets.js'
+import { makeMode } from '../model.js'
+import { runtimeRequire } from '../runtime.js'
+import manifest from '../package.json' with { type: 'json' }
 
 const shell = process.platform === 'win32' ? 'pwsh' : 'bash'
 const otherShell = shell === 'pwsh' ? 'bash' : 'pwsh'
@@ -63,13 +67,44 @@ test('delegation and planning mount only requested capabilities and isolate thei
   assert.equal(get('tool-subagent-control').config.interrupt, false)
   assert.equal(toolRows(['interrupt_agent'])[0].config.interrupt, true)
   assert.equal(toolRows(['subagent'])[0].config.modelDiscovery, false)
-  assert.deepEqual(get('delegation').isolate, { workflowEngine: true })
-  assert.deepEqual(get('delegation').config.map(r => r.id), ['workflow-ptc', 'tool-workflow'])
   assert.deepEqual(get('planning').isolate, { planMode: true })
   assert.ok(get('planning').config[0].config.section.includes('exit_plan_mode'))
-  assert.equal(toolRows(['workflow']).length, 1)
   assert.equal(toolRows(['plugin_manager'])[0].name, '@deepseek-ai/dsh-plugin-manager/tools')
   assert.equal(toolRows(['plugin_market'])[0].name, '@deepseek-ai/dsh-plugin-market/tools')
+})
+
+test('legacy workflow keeps its saved selection but requires both native providers', async () => {
+  const mode = makeMode({ name: '旧模式', tools: ['workflow', 'read'], skills: ['office'] })
+  const { plugins } = definition({ id: 'test', mode })
+  const group = plugins.find(p => p.id === 'delegation')
+  const allow = plugins.find(p => p.id === 'tool-registry-native').config.allow
+  const catalog = index(await listTools(host([{ name: 'workflow' }]), mode.tools))
+  assert.deepEqual(mode.tools, ['workflow', 'read'])
+  if (nativeNames.includes('workflow')) {
+    assert.deepEqual(group.isolate, { workflowEngine: true })
+    assert.deepEqual(group.config.map(r => r.id), ['workflow-ptc', 'tool-workflow'])
+    assert.deepEqual(allow, ['workflow', 'read', 'skill'])
+    assert.equal(catalog.get('workflow').unavailable, undefined)
+  } else {
+    assert.equal(group, undefined)
+    assert.deepEqual(toolRows(['workflow']), [])
+    assert.deepEqual(allow, ['read', 'skill'])
+    assert.deepEqual(plugins.find(p => p.id === 'studio-prompt').config.mode.tools, ['read'])
+    assert.match(catalog.get('workflow').unavailable, /workflow unavailable/)
+  }
+})
+
+test('installed DSH accepts the manifest and resolves all native tool providers', { skip: !process.versions.electron }, () => {
+  const boot = runtimeRequire('@deepseek-ai/dsh-app-boot')
+  if (boot.evaluatePluginCompatibility) {
+    for (const version of ['0.3.0-rc.3', '0.4.0-rc.1', '0.4.0', boot.getDshRuntimeVersion()]) {
+      assert.equal(boot.evaluatePluginCompatibility(manifest, {}, version), undefined, version)
+    }
+    assert.ok(boot.evaluatePluginCompatibility(manifest, {}, '0.5.0'))
+  }
+  for (const row of toolRows(nativeNames).flatMap(r => r.group ? r.config : [r])) {
+    assert.ok(runtimeRequire(row.name), row.name)
+  }
 })
 
 test('discovers only live unscoped registrations, updates on refresh, and projects only catalog data', async () => {

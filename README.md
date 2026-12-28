@@ -4,7 +4,9 @@
 
 ## 安装
 
-适用于 **DeepSeek Harness Desktop 0.3.0-rc.3**，在桌面端或已登录的本机 Web 页面使用。
+适用于 **DeepSeek Harness Desktop 0.4（从 0.4.0-rc.1 起）**，保留对 0.3 系列（从 0.3.0-rc.3 起）的支持。在桌面端或已登录的本机 Web 页面使用。
+
+从旧版升级时，更新原插件目录后完全退出并重新打开 DSH，无需重新导入模式。模式 ID、历史版本和工作区默认设置沿用原配置。DSH 0.4 移除了原生 `workflow` 工具，工坊会在运行时跳过它并显示提示，保留旧配置中的工具选择。
 
 1. 克隆本仓库，或从 GitHub 的 **Code → Download ZIP** 下载并解压。插件目录中已包含构建好的 `client.js`，可以直接安装。
 2. 在 DSH 中打开 **插件 → 添加插件**，选择含有 `package.json` 的本地插件目录并启用。已有 `dsh-mode-studio-*.tgz` 安装包时，也可以解压后选择里面的 `package` 目录。
@@ -54,7 +56,9 @@ npm pack
 
 ## English quick start
 
-Mode Studio lets you create local Agent modes for DeepSeek Harness Desktop 0.3.0-rc.3. Clone or download this repository and add the folder containing `package.json` in **Plugins → Add plugin**. The front-end bundle is included.
+Mode Studio lets you create local Agent modes for DeepSeek Harness Desktop 0.4 (from 0.4.0-rc.1) and 0.3 (from 0.3.0-rc.3). Clone or download this repository and add the folder containing `package.json` in **Plugins → Add plugin**. The front-end bundle is included.
+
+To upgrade, update the linked folder and restart DSH. Mode IDs, history, and workspace defaults are preserved. On DSH 0.4, Mode Studio skips the retired native `workflow` tool and keeps the original selection in saved modes.
 
 Open **Settings → Mode Studio**, start from a template or create a mode, then review its prompt, tools, skills, and context. Save it as enabled and select it in a new session. You can preview the assembled prompt, export a mode as JSON, or restore a previous revision. Keep a mode enabled while existing sessions still depend on it to resume.
 
